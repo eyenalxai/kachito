@@ -711,7 +711,7 @@ fn top_floats(app: &App, theme: &Palette) -> El {
         .child(
             ui::soft_button(Some(&icons::OPEN), "Open", theme)
                 .key("open")
-                .on_press_tx(|app: &mut App, tx: &mut Tx| open_dialog(app, tx)),
+                .on_press(|app: &mut App, tx: &mut Tx| open_dialog(app, tx)),
         )
 }
 
@@ -816,7 +816,7 @@ fn video_stage(session: &PlaybackSession, theme: &Palette) -> El {
             el().key("video")
                 .aspect_fit(VIDEO_WIDTH as f32 / VIDEO_HEIGHT as f32)
                 .native_surface(&surface, SurfaceFit::Fit)
-                .on_double_press_tx(request_fullscreen),
+                .on_double_press(request_fullscreen),
         )
 }
 
@@ -851,7 +851,7 @@ fn empty_screen(app: &App, theme: &Palette) -> El {
         .child(
             ui::primary_button("Open video", theme)
                 .key("open-empty")
-                .on_press_tx(|app: &mut App, tx: &mut Tx| open_dialog(app, tx)),
+                .on_press(|app: &mut App, tx: &mut Tx| open_dialog(app, tx)),
         )
         .child(
             text("or drop a file anywhere")
@@ -1223,7 +1223,7 @@ fn speed_button(app: &App, theme: &Palette) -> El {
 fn fullscreen_button(theme: &Palette) -> El {
     ui::icon_button(&icons::FULLSCREEN, "Fullscreen", theme)
         .key("fullscreen")
-        .on_press_tx(request_fullscreen)
+        .on_press(request_fullscreen)
 }
 
 fn request_fullscreen(app: &mut App, tx: &mut Tx) {
@@ -1450,7 +1450,7 @@ fn export_tray(app: &App, session: &PlaybackSession, theme: &Palette) -> El {
         footer = footer.child(
             ui::primary_button("Export clip", theme)
                 .key("export")
-                .on_press_tx(|app: &mut App, tx: &mut Tx| export_dialog(app, tx)),
+                .on_press(|app: &mut App, tx: &mut Tx| export_dialog(app, tx)),
         );
     }
     let card = col()
@@ -4073,10 +4073,12 @@ mod tests {
         runtime.pointer_up(x + w * 0.6, y);
         runtime.frame(1.0 / 60.0);
 
+        // Through real layout the pointer fraction lands ~4e-4 off the nominal 0.6 (upstream
+        // box snapping); 1e-3 s stays far below one frame quantum at this duration.
         let preview = log.lock().unwrap().last_preview_seek.expect("a preview");
-        assert!((preview - 6.0).abs() < 1e-4);
+        assert!((preview - 6.0).abs() < 1e-3, "preview was {preview}");
         let exact = log.lock().unwrap().last_seek.expect("an exact seek");
-        assert!((exact - 6.0).abs() < 1e-4);
+        assert!((exact - 6.0).abs() < 1e-3, "exact seek was {exact}");
     }
 
     #[test]
@@ -4363,7 +4365,7 @@ mod tests {
         let mut tx = Tx::default();
         request_fullscreen(&mut app, &mut tx);
         assert!(
-            format!("{tx:?}").contains("toggle_full_screen: true"),
+            format!("{tx:?}").contains("full_screen: Some(Toggle)"),
             "{tx:?}"
         );
         assert!(app.transport_visible);
