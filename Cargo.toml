@@ -5,15 +5,24 @@ edition = "2024"
 license = "MIT"
 
 [dependencies]
-# Pinned, not floating. b5f8c8f fixes rune#345: GPU timestamps resolve only for observed
-# surfaces, and a refused configure replaces the surface instead of panicking. Kachito sets no
-# observer, so resizing a window that shows a NativeSurface no longer takes the app down.
-rune = { git = "https://github.com/anomalyco/rune", rev = "b5f8c8f394566d7ffb156b618f0dab0bb7465e3a", features = ["native-file-dialog"] }
+# Pinned, not floating: exact dev revision (2026-12-13). Bump deliberately so builds do not
+# drift between checkouts when upstream moves.
+rune = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e", features = ["native-file-dialog"] }
 
 [build-dependencies]
 pkg-config = "0.3"
 
 [dev-dependencies]
 png = "0.18"
+
+# Rune vendors patched forks of these crates and only builds against them; a dependency's
+# own [patch] table does not apply downstream, so this app mirrors Rune's patches at the
+# same pinned revision. Bump these revs together with the rune rev above.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "ca93d0620cf49be11f15b929434df92d7a34903e" }
 
 [workspace]

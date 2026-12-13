@@ -385,9 +385,12 @@ pub fn menu_row(label: impl Into<String>, selected: bool, theme: &Palette) -> El
 }
 
 pub fn menu_empty(label: impl Into<String>, theme: &Palette) -> El {
-    el().w_full()
-        .padding(10.0)
-        .child(text(label).font(LABEL).color(theme.text_faint).wrap())
+    el().w_full().padding(10.0).child(
+        text(label.into())
+            .font(LABEL)
+            .color(theme.text_faint)
+            .wrap(),
+    )
 }
 
 pub fn segment(label: impl Into<String>, selected: bool, theme: &Palette) -> El {
